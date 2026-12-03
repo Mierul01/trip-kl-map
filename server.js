@@ -12,7 +12,8 @@ http.createServer((req, res) => {
   fs.readFile(path.join(__dirname, 'index.html'), 'utf8', (err, body) => {
     if (err) { res.writeHead(500); return res.end('index.html missing'); }
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-    res.end(HEAD + body + '</body></html>');
+    // index.html is a full page now (for GitHub Pages); only wrap an older fragment
+    res.end(/^\s*<!doctype/i.test(body) ? body : HEAD + body + '</body></html>');
   });
 }).listen(PORT, '0.0.0.0', () => {
   console.log(`PC:    http://localhost:${PORT}`);
