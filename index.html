@@ -501,7 +501,7 @@ function hidePop(){if(pop.hidden&&!S.sel)return;pop.hidden=true;S.sel=null;drawP
 let anim=0,trip=0,moving=false;
 function setBusy(b){moving=b;for(const id of ['next','prev','auto'])if(b)$(id).disabled=id!=='auto';if(!b){cam.classList.remove('car');ui()}}
 function travel(to,animate,done){const from=S.at,r=getRoute(from,to),my=++trip;S.at=to;cancelAnimationFrame(anim);
-  if(!animate||reduce||!r){cam.classList.remove('walk');tok.setLatLng(P[to].ll);if(moving)setBusy(false);done&&done(r);return}
+  if(!animate||!r){cam.classList.remove('walk');tok.setLatLng(P[to].ll);if(moving)setBusy(false);done&&done(r);return}
   setBusy(true);map.options.zoomSnap=.25;cam.classList.toggle('car',!!r.car);const gc=tok.getElement()&&tok.getElement().querySelector('.gc');
   const pts=r.p.map(q=>L.latLng(q)),cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+pts[i-1].distanceTo(pts[i]));const tot=cum[cum.length-1]||1;
   const dur=r.car?6000:Math.min(4500,Math.max(1200,tot*2.6));pop.hidden=true;hold=false;cam.classList.add('walk');
@@ -513,7 +513,7 @@ function travel(to,animate,done){const from=S.at,r=getRoute(from,to),my=++trip;S
       if(!r.car&&!hold)centerOn(ll);
       /* car: for the last part of the drive, zoom in step by step and follow the car to the door */
       if(r.car&&!hold&&!reduce&&q>=.6){if(!zs){zs={q0:q,z0:map.getZoom(),c0:map.getCenter()};map.options.zoomSnap=0}
-        const u=Math.min(1,(q-zs.q0)/(1-zs.q0)),z=zs.z0+(16-zs.z0)*u*u*(3-2*u),w=Math.min(1,u*2.5),w2=w*w*(3-2*w),c=bandCenter(ll,z);
+        const u=zs.q0>=1?1:Math.min(1,(q-zs.q0)/(1-zs.q0)),z=zs.z0+(16-zs.z0)*u*u*(3-2*u),w=Math.min(1,u*2.5),w2=w*w*(3-2*w),c=bandCenter(ll,z);
         map.setView([zs.c0.lat+(c.lat-zs.c0.lat)*w2,zs.c0.lng+(c.lng-zs.c0.lng)*w2],z,{animate:false})}
       if(q<1)anim=requestAnimationFrame(f);else{cam.classList.remove('walk');map.options.zoomSnap=.25;
         const fin=()=>{if(my!==trip)return;setBusy(false);done&&done(r)};
